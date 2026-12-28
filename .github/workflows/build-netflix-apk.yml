@@ -31,8 +31,8 @@ jobs:
 
       - name: Download Morphe CLI
         run: |
-          # Morphe CLIの最新リリースJARを取得
-          CLI_URL=$(curl -s https://github.com | grep "browser_download_url.*\.jar" | cut -d '"' -f 4)
+          CLI_URL=$(curl -s https://github.com | grep "browser_download_url.*-all\.jar" | cut -d '"' -f 4)
+          echo "Downloading: $CLI_URL"
           curl -L "$CLI_URL" -o morphe-cli.jar
 
       - name: Download Netflix APKM
@@ -43,9 +43,10 @@ jobs:
         run: |
           PATCH_FILE=$(ls patches/build/libs/*.mpp | head -n 1)
           java -jar morphe-cli.jar patch \
-            --patch-bundle "$PATCH_FILE" \
-            --out patched-netflix.apk \
+            -p "$PATCH_FILE" \
+            -o patched-netflix.apk \
             netflix.apkm
+
 
       - name: Upload Patched Netflix APK
         uses: actions/upload-artifact@v4

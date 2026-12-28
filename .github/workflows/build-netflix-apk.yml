@@ -31,9 +31,9 @@ jobs:
 
       - name: Download Morphe CLI
         run: |
-          CLI_URL=$(curl -s https://github.com | grep "browser_download_url.*-all\.jar" | cut -d '"' -f 4)
-          echo "Downloading: $CLI_URL"
-          curl -L "$CLI_URL" -o morphe-cli.jar
+          gh release download -R MorpheApp/morphe-desktop -p "*-all.jar" -O morphe-cli.jar
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Download Netflix APKM
         run: |

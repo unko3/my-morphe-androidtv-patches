@@ -1,0 +1,54 @@
+name: Build Patched Netflix APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build Android Patches (.mpp)
+        run: ./gradlew buildAndroid
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download Morphe CLI
+        run: |
+          # Morphe CLIの最新リリースJARを取得
+          CLI_URL=$(curl -s https://github.com | grep "browser_download_url.*\.jar" | cut -d '"' -f 4)
+          curl -L "$CLI_URL" -o morphe-cli.jar
+
+      - name: Download Netflix APKM
+        run: |
+          curl -L "${{ secrets.NETFLIX_APKM_URL }}" -o netflix.apkm
+
+      - name: Patch Netflix APK
+        run: |
+          PATCH_FILE=$(ls patches/build/libs/*.mpp | head -n 1)
+          java -jar morphe-cli.jar patch \
+            --patch-bundle "$PATCH_FILE" \
+            --out patched-netflix.apk \
+            netflix.apkm
+
+      - name: Upload Patched Netflix APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: patched-netflix-tv
+          path: patched-netflix.apk

@@ -1,0 +1,36 @@
+name: Manual Build Patches
+
+on:
+  workflow_dispatch: # GitHub画面から手動実行するためのトリガー
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build Android Patches (.mpp)
+        run: ./gradlew buildAndroid
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload .mpp Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: morphe-androidtv-patches
+          path: patches/build/libs/*.mpp
